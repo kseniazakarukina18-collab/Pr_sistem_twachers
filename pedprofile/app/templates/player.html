@@ -1,0 +1,33 @@
+{% extends "layout.html" %}
+{% block title %}{{ settings.title }} · Педпрофиль{% endblock %}
+{% block content %}
+<header class="workspace-header"><a class="text-link" href="/app">← Мои задания</a><h1>{{ settings.title }}</h1>
+<p>{{ settings.minutes }} мин на попытку · попыток: {{ settings.attempts }}</p></header>
+<section class="panel reading" id="exercise">
+  {% if active %}
+  <div class="section-row"><p class="pill tint" id="timer" data-remaining="{{ remaining }}">Время теста</p><button class="btn outline" type="button" data-fullscreen="exercise">На весь экран</button></div>
+  <form class="stack" method="post" action="/play/{{ delivery.token }}/submit" id="student-test">
+    <input type="hidden" name="csrf" value="{{ csrf_token(request) }}"><input type="hidden" name="number" value="{{ attempt.number }}">
+    {% for idx, q in items %}
+      <fieldset class="question"><legend>{{ loop.index }}. {{ q.text }}</legend>
+      {% for option in q.options %}<label class="answer"><input type="radio" name="q_{{ idx }}" value="{{ loop.index0 }}"> {{ option }}</label>{% endfor %}
+      </fieldset>
+    {% endfor %}
+    {% if ask_check_in %}
+      <fieldset class="question"><legend>По желанию: как прошла работа?</legend>
+      <p>Ответы видны учителю в сводке класса после завершения сбора. Пропуск вопросов на балл не влияет.</p>
+      <div class="fields"><label>Как вы чувствовали себя на уроке?<select name="comfort"><option value="">Пропустить</option>{% for n in range(1,6) %}<option value="{{ n }}">{{ n }}{% if n == 1 %} · тяжело{% elif n == 5 %} · комфортно{% endif %}</option>{% endfor %}</select></label>
+      <label>Насколько вы уверены в ответах?<select name="confidence"><option value="">Пропустить</option>{% for n in range(1,6) %}<option value="{{ n }}">{{ n }}{% if n == 1 %} · сомневаюсь{% elif n == 5 %} · уверен{% endif %}</option>{% endfor %}</select></label></div>
+      </fieldset>
+    {% endif %}
+    <button class="btn primary" type="submit" id="finish-test">Сдать работу</button>
+  </form>
+  {% else %}
+    {% if score is not none %}<h2>Работа принята</h2><p>Верных ответов: <strong>{{ score }} из {{ settings.questions|length }}</strong>. Попытка {{ attempt.number }}.</p>
+    {% elif attempt %}<h2>Время попытки истекло</h2>{% else %}<h2>Перед началом</h2><p>Таймер начнётся после нажатия кнопки. В каждом задании выберите один вариант ответа.</p>{% endif %}
+    {% if can_start %}
+    <form method="post" action="/play/{{ delivery.token }}/start"><input type="hidden" name="csrf" value="{{ csrf_token(request) }}"><button class="btn primary">{{ 'Начать новую попытку' if attempt else 'Начать тест' }}</button></form>
+    {% else %}<p>Доступных попыток больше нет.</p>{% endif %}
+  {% endif %}
+</section>
+{% endblock %}

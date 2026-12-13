@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block body %}
+<header class="wide topbar">
+  <a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Педпрофиль</span></a>
+  <nav aria-label="Навигация"><a href="#workflow">Как это работает</a><a href="#roles">Кому подходит</a></nav>
+  <a href="{{ '/app' if user else '/login' }}" class="btn outline">{{ 'Мой кабинет' if user else 'Войти' }}</a>
+</header>
+<main id="main">
+  <section class="hero wide">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="live-dot"></span> Педагогический профиль класса</p>
+      <h1>Поймите, что усвоил <em>каждый класс</em></h1>
+      <p class="lead">Подготовьте урок и проверочные задания с ИИ, выдайте их ученикам и увидьте, что стоит разобрать повторно.</p>
+      <div class="actions"><a href="{{ '/app' if user else '/login' }}" class="btn primary">{{ 'Открыть кабинет' if user else ('Открыть демо' if demo else 'Войти в кабинет') }} <span aria-hidden="true">→</span></a>
+      <a href="#workflow" class="btn quiet">Посмотреть сценарий</a></div>
+    </div>
+    <div class="showcase" aria-label="Пример сводки класса">
+      <div class="mock top-mock">
+        <div class="mock-top"><span class="pill tint">Пример отчёта</span><span>Математика / 7 «А»</span></div>
+        <div class="mock-heading">Действия с дробями</div>
+        <p>Проверочная работа</p>
+        <div class="sample-chart">
+          <div><span>Понимание темы</span><b>80%</b><meter min="0" max="100" value="80">80%</meter></div>
+          <div><span>Логика рассуждений</span><b>60%</b><meter min="0" max="100" value="60">60%</meter></div>
+          <div class="accent"><span>Применение знаний</span><b>40%</b><meter min="0" max="100" value="40">40%</meter></div>
+        </div>
+        <div class="mock-bottom"><span>Сдали работу</span><strong>5 из 5</strong></div>
+      </div>
+      <div class="insight"><span class="insight-icon" aria-hidden="true">↗</span><div><b>Что повторить</b><span>Нахождение дроби от числа</span></div></div>
+    </div>
+  </section>
+  <section id="workflow" class="wide workflow">
+    <p class="eyebrow">Работа учителя</p>
+    <h2>От материала урока до результатов</h2>
+    <div class="flow-grid">
+      <article><span aria-hidden="true">01</span><h3>Задайте тему</h3><p>Выберите класс и предмет, опишите цель или добавьте материал в TXT, PDF, DOCX или PPTX.</p></article>
+      <article><span aria-hidden="true">02</span><h3>Проверьте черновик</h3><p>Уточните план, карточки и вопросы. Настройте время, попытки и порядок заданий.</p></article>
+      <article><span aria-hidden="true">03</span><h3>Выдайте задания</h3><p>Отправьте личные ссылки ученикам или выгрузите работу для печати.</p></article>
+      <article><span aria-hidden="true">04</span><h3>Посмотрите сводку</h3><p>Сравните результаты по навыкам и выберите ошибки для разбора на следующем уроке.</p></article>
+    </div>
+  </section>
+  <section id="roles" class="wide roles">
+    <h2>Одна платформа для трёх ролей</h2>
+    <div class="flow-grid three">
+      <article><h3>Учитель</h3><p>Готовит проверочную, утверждает ответы и получает статистику по учебным навыкам.</p></article>
+      <article><h3>Ученик</h3><p>Открывает своё задание, проходит тест и видит собственный результат.</p></article>
+      <article><h3>Завуч</h3><p>Просматривает сводные школьные отчёты и выгружает их в PDF или DOCX.</p></article>
+    </div>
+  </section>
+</main>
+<footer class="wide foot"><span>{{ app_name }}</span><span>Математика, русский язык, история и биология · 5–9 классы</span></footer>
+{% endblock %}
