@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Вход · Педпрофиль{% endblock %}
+{% block body %}
+<header class="wide topbar"><a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Педпрофиль</span></a><a class="btn outline" href="/">На главную</a></header>
+<main class="wide signin" id="main">
+  <div class="signin-copy"><p class="eyebrow">Рады видеть вас</p><h1>Образование, в котором виден прогресс.</h1><p class="lead">{% if demo %}Выберите удобный способ входа: быстрый демодоступ или вход по электронной почте и паролю.{% else %}Введите данные, которые вам выдал администратор школы.{% endif %}</p>
+    <div class="signin-points"><span>✦ Аналитика учебных результатов</span><span>✦ Инструменты для педагога</span><span>✦ Персональный кабинет ученика</span></div>
+  </div>
+  <section class="panel signin-panel">
+  {% if error %}<p role="alert" class="notice danger">{{ error }}</p>{% endif %}
+  {% if demo %}
+  <div class="demo-heading"><span class="demo-label">ДЕМО-ДОСТУП</span><h2>Попробуйте платформу</h2><p>Выберите роль для входа без ввода пароля.</p></div>
+  <form method="post" action="/demo" class="stack demo-roles"><input type="hidden" name="csrf" value="{{ csrf_token(request) }}">
+    <button class="role-login" name="identity" value="teacher"><span class="role-login-icon">✦</span><span><b>Учитель</b><small>Создание заданий и аналитика класса</small></span><strong>→</strong></button>
+    <button class="role-login" name="identity" value="deputy"><span class="role-login-icon">▦</span><span><b>Администратор учреждения</b><small>Сводные школьные результаты</small></span><strong>→</strong></button>
+    <div class="student-demo"><label>Выберите ученика<select name="student_select" id="demo-student">{% for key, entry in demo_users.items() if key.startswith('student') %}<option value="{{ key }}">{{ entry[1] }}</option>{% endfor %}</select></label><button class="btn outline" name="identity" value="student1" id="demo-login-student">Войти как ученик →</button></div>
+  </form>
+  <details class="credentials" open><summary>Демо-вход по почте и паролю</summary>
+    <p class="credentials-note">Можно также скопировать данные любой роли и войти через форму ниже. Эти учётные записи работают только в демонстрационном режиме.</p>
+    <div class="credential-list">
+      <div><b>Учитель</b><code>teacher@mvp-demo.invalid</code></div>
+      <div><b>Администратор</b><code>deputy@mvp-demo.invalid</code></div>
+      <div><b>Ученик 1–5</b><code>student1@mvp-demo.invalid</code></div>
+      <div class="password-hint"><b>Пароль для всех демо-аккаунтов</b><code>Demo2026!</code></div>
+    </div>
+  </details>
+  {% endif %}
+  <div class="login-divider"><span>Вход по учётным данным</span></div>
+  <form method="post" action="/login" class="stack"><input type="hidden" name="csrf" value="{{ csrf_token(request) }}">
+    <label>Электронная почта<input type="email" name="email" maxlength="255" autocomplete="username" placeholder="name@school.ru" required></label>
+    <label>Пароль<input type="password" name="password" maxlength="256" autocomplete="current-password" placeholder="Введите пароль" required></label>
+    <button class="btn primary login-submit">Войти в кабинет <span>→</span></button>
+  </form>
+  </section>
+</main>
+{% endblock %}

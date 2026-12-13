@@ -1,0 +1,14 @@
+{% extends "layout.html" %}
+{% macro plan_form(plan, target) %}
+<form action="{{ target }}" method="post" class="stack"><input type="hidden" name="csrf" value="{{ csrf_token(request) }}">
+<label>Задача<input name="title" required maxlength="200" value="{{ plan.title or '' }}"></label>
+<div class="fields"><label>Тип<input name="kind" required maxlength="40" value="{{ plan.kind or 'Урок' }}"></label>
+<label>Дата<input name="date" type="date" value="{{ plan.due_date or '' }}"></label></div>
+<label>Заметка<textarea name="notes" rows="3" maxlength="4000">{{ plan.notes or '' }}</textarea></label>
+<button class="btn primary">{{ 'Сохранить' if plan else 'Добавить в план' }}</button></form>
+{% endmacro %}
+{% block content %}
+<header class="workspace-header"><h1>Планирование</h1><p>Личный план подготовки и проведения уроков.</p></header>
+<div class="two-col"><section class="panel"><h2>Новая задача</h2>{{ plan_form(none, '/planning') }}</section>
+<section class="panel"><h2>Мои задачи</h2>{% for plan in plans %}<details><summary>{{ plan.title }}{% if plan.due_date %} · {{ plan.due_date.strftime('%d.%m.%Y') }}{% endif %}</summary>{{ plan_form(plan, '/planning/' ~ plan.id) }}</details>{% else %}<p>Задач пока нет.</p>{% endfor %}</section></div>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends "layout.html" %}
+{% block title %}Редактор комплекта · Педпрофиль{% endblock %}
+{% macro item(i, question) %}
+<fieldset class="question editor-question" data-question>
+  <legend>Вопрос</legend>
+  <input type="hidden" name="item_id" value="{{ i }}">
+  <label>Формулировка<textarea name="text_{{ i }}" maxlength="500" rows="2" required>{{ question.text or '' }}</textarea></label>
+  {% for j in range(3) %}
+    <label>Вариант {{ 'АБВ'[j] }}<input name="option_{{ i }}_{{ j }}" maxlength="180" required value="{{ question.options[j] if question else '' }}"></label>
+  {% endfor %}
+  <div class="fields triple">
+    <label>Верный ответ<select name="correct_{{ i }}">{% for j in range(3) %}<option value="{{ j }}"{% if question.correct == j %} selected{% endif %}>{{ 'АБВ'[j] }}</option>{% endfor %}</select></label>
+    <label>Показатель<select name="skill_{{ i }}">{% for key, value in skills.items() %}<option value="{{ key }}"{% if question.skill == key %} selected{% endif %}>{{ value }}</option>{% endfor %}</select></label>
+    <label>Сложность<select name="difficulty_{{ i }}">{% for key, value in difficulty.items() %}<option value="{{ key }}"{% if question.difficulty == key %} selected{% endif %}>{{ value }}</option>{% endfor %}</select></label>
+  </div>
+  <label>Типичная ошибка<input name="error_{{ i }}" required maxlength="500" value="{{ question.misconception or '' }}"></label>
+  <div class="actions item-actions"><button type="button" class="btn quiet" data-move="up">Выше</button><button type="button" class="btn quiet" data-move="down">Ниже</button><button type="button" class="btn quiet" data-remove>Удалить</button></div>
+</fieldset>
+{% endmacro %}
+{% block content %}
+<header class="workspace-header">
+  <a href="/app/ai" class="text-link">← Мои комплекты</a><h1>{{ settings.title }}</h1>
+  <p>{{ lesson.subject }} · {{ cls.name }} · версия {{ version.number }}</p>
+</header>
+<div class="editor-grid">
+<section class="panel">
+  <h2>Редактор</h2>
+  {% if error %}<p class="notice danger" role="alert">{{ error }}</p>{% endif %}
+  {% if settings.requires_revision %}<p class="notice">Заполните задания и варианты ответов перед выдачей.</p>{% endif %}
+  <form class="stack" action="/workshop/{{ lesson.id }}/{{ version.number }}" method="post">
+    <input type="hidden" name="csrf" value="{{ csrf_token(request) }}">
+    <label>Название<input name="title" value="{{ settings.title }}" required maxlength="180"></label>
+    <label>План урока<textarea name="plan" required maxlength="5000" rows="5">{{ settings.plan }}</textarea></label>
+    <label>Карточки (по одной на строку)<textarea name="cards" required maxlength="4100" rows="4">{{ settings.cards|join('\n') }}</textarea></label>
+    <div class="fields triple"><label>Уровень<select name="level">{% for key, value in levels.items() %}<option value="{{ key }}"{% if settings.level == key %} selected{% endif %}>{{ value }}</option>{% endfor %}</select></label>
+    <label>Время, мин<input name="minutes" min="1" max="45" type="number" value="{{ settings.minutes }}" required></label>
+    <label>Попытки<input name="attempts" min="1" max="3" type="number" value="{{ settings.attempts }}" required></label></div>
+    <label class="check"><input type="checkbox" name="shuffle" value="yes"{% if settings.shuffle %} checked{% endif %}> Перемешивать вопросы</label>
+    <label class="check"><input type="checkbox" name="check_in" value="yes"{% if settings.check_in %} checked{% endif %}> Добровольная самооценка</label>
+    <div class="section-row"><h2>Вопросы теста</h2><button class="btn outline" type="button" id="add-question">Добавить вопрос</button></div>
+    <div class="stack" id="question-list">{% for question in settings.questions %}{{ item(loop.index0, question) }}{% endfor %}</div>
+    <template id="question-template">{{ item('newitem', none) }}</template>
+    <p id="question-message" class="sr-only" aria-live="polite"></p>
+    <button class="btn primary">Сохранить новую версию</button>
+  </form>
+</section>
+<div class="stack aside-stack">
+  <section class="panel">
+    <h2>Просмотр и экспорт</h2>
+    <div class="actions"><a class="btn outline" href="/workshop/{{ lesson.id }}/{{ version.number }}/preview">Предпросмотр</a>
+    <a class="btn outline" href="/workshop/{{ lesson.id }}/{{ version.number }}/export/pdf">PDF</a>
+    <a class="btn outline" href="/workshop/{{ lesson.id }}/{{ version.number }}/export/docx">DOCX</a></div>
+  </section>
+  <section class="panel" id="delivery">
+    <h2>Выдача ученикам</h2>
+    {% if links %}
+      <p>Личные ссылки действуют 7 дней. Для входа требуется аккаунт получателя.</p>
+      {% for delivery, full_name in links %}<div class="row link-row"><a href="/play/{{ delivery.token }}">{{ full_name }}</a><button type="button" class="btn outline" data-copy="/play/{{ delivery.token }}">Скопировать</button></div>{% endfor %}
+      <a class="btn primary" href="/workshop/{{ lesson.id }}/{{ version.number }}/analytics">Статистика версии →</a>
+    {% else %}
+    <form class="stack" action="/workshop/{{ lesson.id }}/{{ version.number }}/publish" method="post">
+      <input type="hidden" name="csrf" value="{{ csrf_token(request) }}">
+      <label class="check"><input type="checkbox" name="reviewed" value="yes" required> Я проверил вопросы и ответы в этой версии.</label>
+      <button class="btn primary"{% if settings.requires_revision %} disabled{% endif %}>Создать личные ссылки</button>
+    </form>
+    {% endif %}
+  </section>
+  <section class="panel">
+    <h2>История версий</h2>
+    <div class="actions">{% for num in versions %}<a class="btn {{ 'primary' if num == version.number else 'outline' }}" href="/workshop/{{ lesson.id }}/{{ num }}">Версия {{ num }}</a>{% endfor %}</div>
+  </section>
+  <section class="panel">
+    <h2>Методические материалы</h2>
+    <p>Режим подготовки: {{ {'mock':'демонстрация', 'live':'OrcaRouter', 'manual':'вручную'}[settings.generated_by] }}.</p>
+    {% for source in version.sources %}
+    <details><summary>{{ source.document }} · с. {{ source.page }}</summary>
+      <p><strong>{{ source.document }} ({{ source.year }})</strong></p><p>{{ source.origin }} · {{ source.file }} · {{ source.ref }}</p><p>{{ source.text }}</p>
+    </details>
+    {% else %}<p>По теме не найдены подходящие фрагменты в методической базе.</p>{% endfor %}
+  </section>
+</div>
+</div>
+{% endblock %}
