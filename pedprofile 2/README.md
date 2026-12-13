@@ -7,7 +7,7 @@ MVP помогает подготовить проверочную работу 
    Windows, PowerShell:
 
    ```powershell
-   py -3.12 -m venv .venv
+   py -m venv .venv
    .\.venv\Scripts\python.exe -m pip install -r requirements.txt
    Copy-Item .env.example .env
    .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --no-access-log
@@ -16,7 +16,7 @@ MVP помогает подготовить проверочную работу 
    macOS или Linux:
 
    ```bash
-   python3.12 -m venv .venv
+   python -m venv .venv
    .venv/bin/python -m pip install -r requirements.txt
    cp .env.example .env
    .venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --no-access-log
@@ -70,3 +70,16 @@ python -m app.admin enroll student@example.org 1
 ```
 
 Подставьте фактический ID класса после команды `class`. Для HTTPS-контура задайте `APP_ENV=production`, `DATABASE_URL` PostgreSQL, уникальный `SECRET_KEY` длиной от 40 символов и точный `APP_ALLOWED_HOSTS`. Секрет можно создать командой `python -c "import secrets; print(secrets.token_urlsafe(48))"` и сохранить в закрытой конфигурации сервера. Для этой сборки используйте один процесс Uvicorn за HTTPS-прокси. Перед первым школьным пилотом выполните проверки из [технического описания](docs/technical.md).
+
+
+Данные для входа в систему:
+1. Учитель
+Электронная почта: teacher@mvp-demo.invalid
+
+2. Администратор школы
+Электронная почта: deputy@mvp-demo.invalid
+
+3. Ученик
+Электронная почта: student1@mvp-demo.invalid
+
+! Общий пароль для всех демо-аккаунтов: Demo2026!
