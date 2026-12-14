@@ -1,8 +1,0 @@
-{% extends "layout.html" %}
-{% block content %}
-<header class="workspace-header"><h1>Статистика и отчёты</h1><p>Выберите версию выданного задания для просмотра результатов.</p></header>
-<section class="panel">
-{% for lesson, version, cls in reports %}<div class="row"><div><strong>{{ version.content.title }}</strong><p>{{ cls.name }} · {{ lesson.subject }} · версия {{ version.number }}</p></div><a class="btn outline" href="/workshop/{{ lesson.id }}/{{ version.number }}/analytics">Смотреть отчёт</a></div>
-{% else %}<p>Отчётов пока нет.</p>{% endfor %}
-</section>
-{% endblock %}

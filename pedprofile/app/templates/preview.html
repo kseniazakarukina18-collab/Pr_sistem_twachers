@@ -1,9 +1,0 @@
-{% extends "layout.html" %}
-{% block content %}
-<header class="workspace-header"><a class="text-link" href="/workshop/{{ lesson.id }}/{{ version.number }}">← Вернуться к редактору</a><h1>{{ settings.title }}</h1><p>Предпросмотр · версия {{ version.number }}</p></header>
-<div class="two-col"><section class="panel"><h2>План</h2><p class="preserve">{{ settings.plan }}</p></section>
-<section class="panel"><h2>Карточки</h2><ol>{% for card in settings.cards %}<li>{{ card }}</li>{% endfor %}</ol></section></div>
-<section class="panel reading" id="exercise"><div class="section-row"><h2>Тест</h2><button class="btn outline" type="button" data-fullscreen="exercise">На весь экран</button></div>
-{% for q in settings.questions %}<fieldset class="question"><legend>{{ loop.index }}. {{ q.text }}</legend><ol type="A">{% for option in q.options %}<li>{{ option }}</li>{% endfor %}</ol></fieldset>{% endfor %}
-</section>
-{% endblock %}
