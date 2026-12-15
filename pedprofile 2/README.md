@@ -7,7 +7,7 @@ MVP помогает подготовить проверочную работу 
    Windows, PowerShell:
 
    ```powershell
-   py -m venv .venv
+   python -m venv .venv
    .\.venv\Scripts\python.exe -m pip install -r requirements.txt
    Copy-Item .env.example .env
    .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --no-access-log
